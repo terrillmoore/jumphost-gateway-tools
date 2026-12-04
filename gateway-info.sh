@@ -35,14 +35,14 @@ Operation:
 	against gateway login names as in kick-all-gateways.sh; with none,
 	all gateways are shown.
 
-	Output is one line per gateway: login, port, now, source,
-	description, mLinux version, forwarder. On a terminal it is a
+	Output is one line per gateway: login, port, now, description,
+	mLinux version, forwarder. On a terminal it is a
 	table with a header; otherwise, or with -f, the fields are
 	separated by tabs (or the -f separator). "now" is "up" if
 	the gateway's tunnel port is listening, otherwise "down" and the
 	time its last session closed (from gateway-sessions.log), or
-	"down" alone. "source" is "inventory" or "gateway", or "-" if
-	the gateway has no record (shown only with -a, or when it is up).
+	"down" alone. A gateway with no record (shown only with -a, or
+	when it is up) has "-" in the fields that come from the record.
 
 Options:
 	-a	also show gateway logins with no record that are down
@@ -54,7 +54,9 @@ Options:
 		$DEFAULTJUMPHOST, or this machine if it has gateway tunnels).
 	-l	read the records on this machine.
 	-o json	print one JSON object per gateway per line: the record,
-		with "now" and "last_close" added.
+		with "now" and "last_close" added. Its "source" says who
+		wrote the record: "inventory" (seed-gateway-state.sh) or
+		"gateway".
 	-u	show only gateways that are up.
 	-h	print this help.
 .
@@ -126,7 +128,7 @@ for pw in sorted(pwd.getpwall(), key=lambda p: p.pw_name):
 	if not up and rec["last_close"]:
 		now += " since " + rec["last_close"]
 	row = [str(x if x is not None else "-") for x in (
-		login, uid, now, rec.get("source"), rec.get("description"),
+		login, uid, now, rec.get("description"),
 		rec.get("mlinux_version"), rec.get("forwarder_variant"))]
 	if sep:
 		print(sep.join(row))
@@ -134,7 +136,7 @@ for pw in sorted(pwd.getpwall(), key=lambda p: p.pw_name):
 		rows.append(row)
 
 if rows:
-	rows.insert(0, ["ID", "PORT", "NOW", "SOURCE", "DESCRIPTION",
+	rows.insert(0, ["ID", "PORT", "NOW", "DESCRIPTION",
 		"MLINUX", "FORWARDER"])
 	# Box-drawing borders; UTF-8 whatever the locale under ssh.
 	sys.stdout.reconfigure(encoding="utf-8")
