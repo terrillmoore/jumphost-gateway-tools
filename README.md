@@ -58,14 +58,14 @@ Useful scripts for managing gateways configured using [conduit-mfg](https://gith
    ```
    This installs the hook in `/usr/local/sbin`, adds it to `/etc/pam.d/sshd` (saving a copy of the old file), sets up monthly rotation in `/etc/logrotate.d/gateway-sessions`, and loads the sessions still in the journal (about two days) into the log.
 
-* `gateway-info.sh` describes each gateway known to the jumphost, connected or not: login, port, up or down (and since when), where its record came from, description, mLinux version and forwarder. Patterns select gateways as for `kick-all-gateways.sh`; `-u` shows only the gateways that are up, `-d` only those that are down. On a terminal it prints a table with a header; in a pipe, or with `-f`, it prints the fields separated by tabs (or the `-f` separator). `-o json` prints the whole record. Example:
+* `gateway-info.sh` describes each gateway known to the jumphost, connected or not: login, port, up or down (and since when), description, mLinux version and forwarder. Patterns select gateways as for `kick-all-gateways.sh`; `-u` shows only the gateways that are up, `-d` only those that are down. On a terminal it prints a table with a header; in a pipe, or with `-f`, it prints the fields separated by tabs (or the `-f` separator). `-o json` prints the whole record, including `source`: `inventory` if `seed-gateway-state.sh` wrote it. Example:
    ```console
    $ ./gateway-info.sh 37-6e
-   ┌──────────────────────────────┬───────┬─────┬───────────┬──────────────────────────────────────┬────────┬───────────┐
-   │ ID                           │ PORT  │ NOW │ SOURCE    │ DESCRIPTION                          │ MLINUX │ FORWARDER │
-   ├──────────────────────────────┼───────┼─────┼───────────┼──────────────────────────────────────┼────────┼───────────┤
-   │ ttn-ithaca-00-08-00-4a-37-6e │ 20015 │ up  │ inventory │ Tompkins County #5 (Coddington Road) │ 5.3.31 │ basic     │
-   └──────────────────────────────┴───────┴─────┴───────────┴──────────────────────────────────────┴────────┴───────────┘
+   ┌──────────────────────────────┬───────┬─────┬──────────────────────────────────────┬────────┬───────────┐
+   │ ID                           │ PORT  │ NOW │ DESCRIPTION                          │ MLINUX │ FORWARDER │
+   ├──────────────────────────────┼───────┼─────┼──────────────────────────────────────┼────────┼───────────┤
+   │ ttn-ithaca-00-08-00-4a-37-6e │ 20015 │ up  │ Tompkins County #5 (Coddington Road) │ 5.3.31 │ basic     │
+   └──────────────────────────────┴───────┴─────┴──────────────────────────────────────┴────────┴───────────┘
    ```
    It reads `~<login>/gateway_state.json` on the jumphost, which `seed-gateway-state.sh` writes from an org inventory:
    ```console
