@@ -72,3 +72,23 @@ Useful scripts for managing gateways configured using [conduit-mfg](https://gith
    $ ./seed-gateway-state.sh -o ../org-ttn-ithaca-gateways
    ```
    This runs `ansible/seed.yml` in ttn-multitech-cm's container (`bin/run`, so it needs what an apply needs, plus sudo on the jumphost). It never connects to a gateway, so offline gateways get a record too. It doesn't replace a record that exists unless given `-f`; `-n` shows what it would change. It also sets each gateway's home directory on the jumphost to group `wheel`, mode 2750, so people in `wheel` can read the records.
+
+   A record is a JSON object (template: `ansible/gateway_state.json.j2`), owned by root, group `wheel`, mode 0640. A field the inventory doesn't set is `null`.
+
+   | Field | Value |
+   |-------|-------|
+   | `source` | Who wrote the record: `inventory` for `seed-gateway-state.sh`. Records that gateways write themselves (`gateway`) are not yet implemented. |
+   | `time` | When the record was written, UTC, as `YYYY-MM-DDThh:mm:ssZ`. |
+   | `org` | Name of the org inventory directory (`TTN_ORG`), e.g. `org-ttn-ithaca-gateways`. |
+   | `config_version` | `git describe` of the org repo, or `unknown`. |
+   | `login` | The gateway's login on the jumphost (`ssh_tunnel_gateway_user_on_jumphost`). |
+   | `port` | The gateway's tunnel port on the jumphost (`ssh_tunnel_remote_port`), which is also the login's UID. |
+   | `hostname` | The gateway's name in the inventory. |
+   | `groups` | List of the inventory groups the gateway belongs to. |
+   | `description` | The inventory's `description`. |
+   | `latitude`, `longitude`, `altitude` | The inventory's location for the gateway. |
+   | `mlinux_version` | The inventory's `mlinux_version`, e.g. `5.3.31`. |
+   | `forwarder_variant` | The inventory's `forwarder_variant`, e.g. `basic`. |
+   | `use_cellular` | `true` if the inventory says the gateway uses cellular, else `false`. `gateway-sessions.sh` shows it as link `cellular` or `ethernet`. |
+
+   These fields come from the inventory, so they say what the gateway should run, not what it runs now.
