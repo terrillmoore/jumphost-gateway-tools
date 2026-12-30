@@ -58,7 +58,12 @@ Useful scripts for managing gateways configured using [conduit-mfg](https://gith
    ```
    This installs the hook in `/usr/local/sbin`, adds it to `/etc/pam.d/sshd` (saving a copy of the old file), sets up monthly rotation in `/etc/logrotate.d/gateway-sessions`, and loads the sessions still in the journal (about two days) into the log.
 
-* `gateway-info.sh` describes each gateway known to the jumphost, connected or not: login, port, up or down (and since when), description, mLinux version and forwarder. Patterns select gateways as for `kick-all-gateways.sh`; `-u` shows only the gateways that are up, `-d` only those that are down. On a terminal it prints a table with a header; in a pipe, or with `-f`, it prints the fields separated by tabs (or the `-f` separator). `-o json` prints the whole record, including `source`: `inventory` if `seed-gateway-state.sh` wrote it. Example:
+* `gateway-info.sh` describes each gateway known to the jumphost, connected or not: login, port, up or down (and since when), description, mLinux version and forwarder. Patterns select gateways as for `kick-all-gateways.sh`; `-u` shows only the gateways that are up, `-d` only those that are down. A gateway whose jumphost login has the shell `nologin` is retired, and appears only with `-a`, as `retired, down`. To retire a gateway, lock its login and move its key aside. Moving the key is what stops the gateway's tunnel; the shell only marks the login retired:
+   ```console
+   $ sudo usermod -L -s /sbin/nologin ttn-ithaca-00-08-00-4a-0b-85
+   $ sudo mv ~ttn-ithaca-00-08-00-4a-0b-85/.ssh/authorized_keys{,.retired}
+   ```
+   On a terminal it prints a table with a header; in a pipe, or with `-f`, it prints the fields separated by tabs (or the `-f` separator). `-o json` prints the whole record, including `source`: `inventory` if `seed-gateway-state.sh` wrote it. Example:
    ```console
    $ ./gateway-info.sh 37-6e
    ┌──────────────────────────────┬───────┬─────┬──────────────────────────────────────┬────────┬───────────┐

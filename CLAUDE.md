@@ -126,8 +126,12 @@ sshd's `StrictModes` accepts a home directory that isn't group-writable.
 `gateway-info.sh` runs a Python 3 `_report` on the jumphost (sent with
 `declare -f`, as in `gateway-sessions.sh`). It selects logins the same way as
 `gw-session-log`, reads each record it can (records it can't read count as
-missing), and adds `now` (tunnel port listening) and `last_close` (from the
-session log).
+missing), and adds `now` (tunnel port listening), `last_close` (from the
+session log) and `retired`. A login whose shell is `nologin` is retired: its
+gateway is out of service and the login locked (`usermod -L -s
+/sbin/nologin`, with `authorized_keys` moved aside, since sshd still accepts
+a key for a locked account and `ssh -N` needs no shell). Retired gateways
+that are down appear only with `-a`.
 
 Both `gateway-info.sh` and `gateway-sessions.sh` print a table when their
 output is a terminal. The shell wrapper decides, with `[[ -t 1 ]]`, because
