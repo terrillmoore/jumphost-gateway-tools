@@ -45,8 +45,12 @@ Operation:
 	when it is up) has "-" in the fields that come from the record.
 
 	A gateway whose login has the shell nologin is retired: it has
-	been taken out of service, and its login locked with
-	"usermod -L -s /sbin/nologin". Retired gateways that are down
+	been taken out of service. To retire a login, run
+	"usermod -L -s /sbin/nologin <login>" and move
+	~<login>/.ssh/authorized_keys aside. Moving the key is what
+	stops the gateway: sshd may accept a key for a locked account,
+	and a tunnel (ssh -N) needs no shell. The shell only marks the
+	login retired for this script. Retired gateways that are down
 	are shown only with -a; "now" then starts with "retired, ".
 
 Options:
