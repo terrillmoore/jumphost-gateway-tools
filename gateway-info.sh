@@ -44,9 +44,14 @@ Operation:
 	"down" alone. A gateway with no record (shown only with -a, or
 	when it is up) has "-" in the fields that come from the record.
 
+	A gateway whose login has the shell nologin is retired: it has
+	been taken out of service, and its login locked with
+	"usermod -L -s /sbin/nologin". Retired gateways that are down
+	are shown only with -a; "now" then starts with "retired, ".
+
 Options:
-	-a	also show gateway logins with no record that are down
-		(usually retired gateways).
+	-a	also show retired gateways, and gateway logins with no
+		record that are down.
 	-d	show only gateways that are down.
 	-f sep	print separated lines, not a table, with this separator
 		between fields (default a tab).
@@ -54,7 +59,7 @@ Options:
 		$DEFAULTJUMPHOST, or this machine if it has gateway tunnels).
 	-l	read the records on this machine.
 	-o json	print one JSON object per gateway per line: the record,
-		with "now" and "last_close" added. Its "source" says who
+		with "now", "last_close" and "retired" added. Its "source" says who
 		wrote the record: "inventory" (seed-gateway-state.sh) or
 		"gateway".
 	-u	show only gateways that are up.
@@ -67,7 +72,7 @@ Options:
 # then the patterns.
 function _report {
 	python3 - "$@" <<'PY'
-import glob, gzip, json, pwd, re, subprocess, sys
+import glob, gzip, json, os, pwd, re, subprocess, sys
 
 show_all = sys.argv[1] == "1"
 fmt, only, sep = sys.argv[2:5]
@@ -112,21 +117,25 @@ for pw in sorted(pwd.getpwall(), key=lambda p: p.pw_name):
 	except (OSError, ValueError):
 		rec = None
 	up = uid in ports
+	retired = os.path.basename(pw.pw_shell) == "nologin"
 	if only and only != ("up" if up else "down"):
 		continue
-	if rec is None and not up and not show_all:
+	if (rec is None or retired) and not up and not show_all:
 		continue
 	rec = dict(rec or {})
 	rec.setdefault("login", login)
 	rec.setdefault("port", uid)
 	rec["now"] = "up" if up else "down"
 	rec["last_close"] = last_close.get(login)
+	rec["retired"] = retired
 	if fmt == "json":
 		print(json.dumps(rec, sort_keys=True))
 		continue
 	now = rec["now"]
 	if not up and rec["last_close"]:
 		now += " since " + rec["last_close"]
+	if retired:
+		now = "retired, " + now
 	row = [str(x if x is not None else "-") for x in (
 		login, uid, now, rec.get("description"),
 		rec.get("mlinux_version"), rec.get("forwarder_variant"))]
