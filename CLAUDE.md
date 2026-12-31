@@ -174,6 +174,15 @@ The script then reports status:
 - On the packet forwarder only, a last log line ending in
   `ERROR: [main] failed to start the concentrator` (with or without a leading
   timestamp) turns `crashed` into `concentrator`.
+- On Basic Station only, a running station whose concentrator has failed is
+  `concentrator`: its last 60 log lines hold 5 or more `trigger count not
+  ticking` or `Repeated excessive clock drifts` errors, or a `Concentrator
+  start failed` or `ral_config failed` error. The station keeps running and
+  logging, so the pid and log-age checks pass. The check skips a station that
+  started less than 10 minutes ago (field 22 of `/proc/PID/stat`, ticks of
+  1/100 s since boot, against `/proc/uptime`), since its clock estimate starts
+  far off and settles within minutes. Don't use the age of `/proc/PID` itself:
+  the kernel dates that entry from when something first looked at it.
 - With an unknown transport, the script skips the forwarder checks above and
   reports `unknown-transport`. It takes no action unless `-R` or `-B` asks for
   a reboot.

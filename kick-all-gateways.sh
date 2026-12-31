@@ -326,6 +326,26 @@ function _kickgateway {
 			fi
 		fi
 
+		# Basic Station keeps running when its concentrator fails, so
+		# read the log: the concentrator clock not running or drifting
+		# again and again, or the concentrator not starting. Skip the
+		# first 10 minutes, while the clock estimate settles. Field 22
+		# of /proc/PID/stat is the start time in ticks (100 a second)
+		# since boot.
+		FWDAGE=0
+		if [ X"$DEAD" = X ] && [ "$LORA_TRANSPORT" = "basic_station" ]; then
+			FWDSTART=$(cut -d" " -f22 "/proc/$(cat "$PIDFILE")/stat" 2>/dev/null)
+			[ -n "$FWDSTART" ] && FWDAGE=$(( UPSECS - FWDSTART / 100 ))
+		fi
+		if [ "$FWDAGE" -gt 600 ]; then
+			RECENT=$(tail -n 60 "$LOGFILE" | tr -d "\000")
+			NCLOCK=$(echo "$RECENT" | grep -c -e "trigger count not ticking" -e "Repeated excessive clock drifts")
+			NSTART=$(echo "$RECENT" | grep -c -e "Concentrator start failed" -e "ral_config failed")
+			if [ "$NCLOCK" -ge 5 ] || [ "$NSTART" -ge 1 ]; then
+				DEAD="concentrator"
+			fi
+		fi
+
 		if [ X"$DEAD" = Xcrashed ]; then
 			if [[ "$LORA_TRANSPORT" = "packet_forwarder" ]]; then
 				# change DEAD to "concentrator" in case the
